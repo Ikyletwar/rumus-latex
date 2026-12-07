@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Konverter ekspresi matematika ke LaTeX, sepenuhnya di browser.">
+<title>Rumus → LaTeX · Studio</title>
+
+<link rel="stylesheet" href="vendor/katex/katex.min.css">
+<script defer src="vendor/katex/katex.min.js"></script>
+
+<style>
+:root{
+  --paper:#ffffff;
+  --wash:#fafaf8;
+  --ink:#141413;
+  --ink-2:#4a4a46;
+  --mute:#8f8f88;
+  --line:#e8e7e2;
+  --line-2:#d9d8d2;
+  --accent:#1d4ed8;
+  --accent-soft:#eef1fe;
+  --ok:#117a4b;
+  --warn:#b45309;
+  --bad:#b42318;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,"Times New Roman",serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,"SF Mono",SFMono-Regular,Menlo,Consolas,monospace;
+  --radius:10px;
+  --shadow:0 1px 2px rgba(20,20,19,.04),0 8px 24px -12px rgba(20,20,19,.12);
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;background:var(--wash);color:var(--ink);
+  font:15px/1.6 var(--sans);
+  font-feature-settings:"kern","liga","onum";
+  -webkit-font-smoothing:antialiased;
+}
+a{color:inherit}
+button{font:inherit;color:inherit}
+::selection{background:#dfe6ff;color:#0b1a4a}
+
+/* ---------- shell ---------- */
+.app{max-width:1240px;margin:0 auto;padding:0 28px}
+.topbar{
+  position:sticky;top:0;z-index:30;
+  background:rgba(255,255,255,.86);
+  backdrop-filter:saturate(180%) blur(12px);
+  border-bottom:1px solid var(--line);
+}
+.topbar .app{display:flex;align-items:center;gap:20px;height:64px}
+.brand{display:flex;align-items:baseline;gap:10px;text-decoration:none}
+.brand b{font-family:var(--serif);font-weight:500;font-size:19px;letter-spacing:-.01em}
+.brand span{font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mute)}
+.topbar nav{margin-left:auto;display:flex;align-items:center;gap:6px}
+.tb-btn{
+  border:1px solid transparent;background:none;border-radius:8px;
+  padding:7px 12px;font-size:13px;color:var(--ink-2);cursor:pointer;
+  display:inline-flex;align-items:center;gap:6px;transition:.15s;
+}
+.tb-btn:hover{background:var(--paper);border-color:var(--line);color:var(--ink)}
+.tb-btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tb-btn.primary:hover{background:#000}
+.kbd{font:11px/1 var(--mono);border:1px solid var(--line-2);border-bottom-width:2px;border-radius:4px;padding:3px 5px;color:var(--mute);background:#fff}
+
+/* ---------- hero ---------- */
+.hero{padding:64px 0 40px;border-bottom:1px solid var(--line)}
+.eyebrow{font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--mute);margin:0 0 18px}
+.hero h1{
+  font-family:var(--serif);font-weight:400;font-size:clamp(34px,4.4vw,54px);
+  line-height:1.06;letter-spacing:-.025em;margin:0;max-width:19ch;
+}
+.hero h1 em{font-style:italic;color:var(--ink-2)}
+.hero p.lede{margin:18px 0 0;max-width:56ch;color:var(--ink-2);font-size:16px}
+.hero .meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.pill{
+  font-size:12px;color:var(--ink-2);border:1px solid var(--line);background:#fff;
+  border-radius:999px;padding:5px 11px;display:inline-flex;align-items:center;gap:6px;
+}
+.pill i{width:6px;height:6px;border-radius:50%;background:var(--ok);display:inline-block}
+
+/* ---------- studio grid ---------- */
+.studio{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;padding:34px 0 0;align-items:start}
+.panel{
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.panel-hd{
+  display:flex;align-items:center;gap:12px;
+  padding:13px 16px;border-bottom:1px solid var(--line);
+  background:linear-gradient(#fff, #fdfdfb);
+}
+.panel-hd h2{
+  margin:0;font:600 11px/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--mute);
+}
+.panel-hd .fill{flex:1}
+.chip{
+  font:11px/1 var(--mono);color:var(--mute);border:1px solid var(--line);
+  border-radius:6px;padding:4px 7px;background:#fff;cursor:pointer;transition:.15s;
+}
+.chip:hover{color:var(--ink);border-color:var(--line-2)}
+.chip[data-on="1"]{color:var(--accent);border-color:#c7d2fe;background:var(--accent-soft)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:6px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--wash)}
+.tool{
+  border:1px solid var(--line);background:#fff;border-radius:7px;
+  min-width:32px;height:30px;padding:0 8px;font:13px/1 var(--serif);cursor:pointer;
+  color:var(--ink-2);transition:.13s;display:inline-flex;align-items:center;justify-content:center;
+}
+.tool:hover{border-color:#bfc6d6;color:var(--ink);transform:translateY(-1px)}
+.tool:active{transform:none}
+.tool.sq{font-family:var(--sans);font-size:12px;font-weight:600}
+
+#input{
+  display:block;width:100%;min-height:260px;resize:vertical;border:0;outline:0;
+  padding:20px 22px;background:var(--paper);color:var(--ink);
+  font:20px/1.75 var(--serif);letter-spacing:.01em;caret-color:var(--accent);
+}
+#input::placeholder{color:#b8b8b1}
+.panel-ft{
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px;
+  padding:10px 14px;border-top:1px solid var(--line);background:var(--wash);font-size:12px;color:var(--mute);
+}
+.dot{width:5px;height:5px;border-radius:50%;background:var(--line-2);display:inline-block}
+.status-ok{color:var(--ok)}
+.status-warn{color:var(--warn)}
+.status-bad{color:var(--bad)}
+
+/* preview tabs */
+.tabs{display:flex;gap:2px;margin-left:auto}
+.tab{
+  border:0;background:none;padding:6px 10px;border-radius:6px;font-size:12px;color:var(--mute);cursor:pointer;
+}
+.tab[aria-selected="true"]{background:var(--paper);color:var(--ink);border:1px solid var(--line)}
+.pane{padding:22px}
+#render{
+  min-height:150px;display:flex;align-items:center;justify-content:center;overflow-x:auto;
+  font-size:1.35rem;padding:6px 0;
+}
+.code{
+  font:13px/1.65 var(--mono);white-space:pre-wrap;word-break:break-word;
+  background:#fbfbf9;border:1px solid var(--line);border-radius:8px;padding:14px 16px;
+  color:#1e293b;max-height:340px;overflow:auto;
+}
+.code .tok-cmd{color:#1d4ed8}
+.code .tok-brace{color:#9a3412}
+.code .tok-num{color:#166534}
+.empty{color:var(--mute);font-size:13px;font-style:italic;text-align:center;padding:40px 0}
+.error{color:var(--bad);font:12px/1.6 var(--mono);white-space:pre-wrap}
+
+.actions{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;padding:0 12px 14px}
+.act{
+  border:1px solid var(--line);background:#fff;border-radius:8px;padding:10px 8px;cursor:pointer;
+  font-size:12.5px;color:var(--ink-2);transition:.15s;text-align:center;
+}
+.act:hover{border-color:#c4c9d6;color:var(--ink)}
+.act strong{display:block;font-weight:600;font-size:12.5px}
+.act small{display:block;color:var(--mute);font-size:10.5px;margin-top:1px}
+
+/* split second row */
+.second{display:grid;grid-template-columns:1.35fr 1fr;gap:22px;margin-top:22px;align-items:start}
+@media(max-width:1000px){
+  .studio,.second{grid-template-columns:1fr}
+  .actions{grid-template-columns:repeat(2,1fr)}
+}
+
+/* examples */
+.ex-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;padding:16px}
+.example{
+  text-align:left;border:1px solid var(--line);background:#fff;border-radius:8px;
+  padding:10px 12px;cursor:pointer;transition:.15s;
+}
+.example:hover{border-color:#c4c9d6;background:#fffefb}
+.example b{display:block;font:15px/1.4 var(--serif);color:var(--ink);font-weight:400}
+.example span{display:block;font:11px/1.3 var(--mono);color:var(--mute);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* history + reference */
+.list{list-style:none;margin:0;padding:6px 0}
+.list li{
+  display:flex;align-items:center;gap:10px;padding:9px 16px;cursor:pointer;border-bottom:1px solid #f3f2ee;
+}
+.list li:last-child{border-bottom:0}
+.list li:hover{background:#fcfcfa}
+.list .src{flex:1;min-width:0;font:13px/1.4 var(--serif);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ink)}
+.list .tex{font:11px/1.3 var(--mono);color:var(--mute);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:42%}
+.list .rm{border:0;background:none;color:#c0bfb8;cursor:pointer;font-size:15px;line-height:1}
+.list .rm:hover{color:var(--bad)}
+.empty-sm{padding:26px 16px;color:var(--mute);font-size:12.5px;text-align:center}
+
+.ref{padding:8px 16px 18px}
+.ref dt{font:600 11px/1 var(--sans);letter-spacing:.12em;text-transform:uppercase;color:var(--mute);margin:16px 0 8px}
+.ref dd{margin:0;display:grid;grid-template-columns:1fr 1fr;gap:4px 14px;font-size:12.5px}
+.ref code{font:11.5px var(--mono);color:#1e293b}
+.ref span{color:var(--mute)}
+
+/* toast */
+#toast{
+  position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+  background:var(--ink);color:#fff;font-size:13px;padding:10px 16px;border-radius:999px;
+  opacity:0;pointer-events:none;transition:.22s;z-index:60;box-shadow:0 8px 30px rgba(0,0,0,.25);
+}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+/* modal */
+dialog{
+  border:1px solid var(--line);border-radius:14px;padding:0;max-width:760px;width:calc(100% - 32px);
+  box-shadow:0 30px 80px -20px rgba(20,20,19,.35);background:#fff;
+}
+dialog::backdrop{background:rgba(20,20,19,.32);backdrop-filter:blur(2px)}
+.modal-hd{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}
+.modal-hd h3{margin:0;font-family:var(--serif);font-weight:500;font-size:18px}
+.modal-bd{padding:18px 20px;max-height:60vh;overflow:auto}
+.modal-bd p{margin:0 0 14px;color:var(--ink-2);font-size:14px}
+.grid-cmds{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 16px;font-size:12.5px}
+.grid-cmds code{font:11.5px var(--mono);color:#1e293b}
+.grid-cmds span{color:var(--mute)}
+footer{padding:56px 0 70px;color:var(--mute);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);margin-top:44px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+[hidden]{display:none !important}
+</style>
+</head>
+
+<body>
+<header class="topbar">
+  <div class="app">
+    <a class="brand" href="#"><b>Rumus → LaTeX</b><span>studio</span></a>
+    <nav>
+      <button class="tb-btn" id="openHelp">Referensi</button>
+      <button class="tb-btn" id="openHistory"><span id="histCount">Riwayat</span></button>
+      <button class="tb-btn primary" id="copyTop">Salin LaTeX <span class="kbd">⌘↵</span></button>
+    </nav>
+  </div>
+</header>
+
+<main class="app">
+  <section class="hero">
+    <p class="eyebrow">Konverter Ekspresi · Sepenuhnya di Browser</p>
+    <h1>Ketikan rumus, <em>keluarkan</em> LaTeX yang siap tempel.</h1>
+    <p class="lede">Masukkan ekspresi matematika dalam bentuk teks biasa. Parser lokal mengubahnya menjadi LaTeX yang dapat dirender, disalin, dan diekspor. Tanpa kirim data ke server.</p>
+    <div class="meta">
+      <span class="pill"><i></i> KaTeX 0.19</span>
+      <span class="pill">Parser lokal</span>
+      <span class="pill">Ekspor PNG · SVG · Markdown</span>
+      <span class="pill">Riwayat tersimpan</span>
+    </div>
+  </section>
+
+  <section class="studio" aria-label="Studio konversi">
+    <!-- EDITOR -->
+    <div class="panel">
+      <div class="panel-hd">
+        <h2>Ekspresi</h2>
+        <span class="fill"></span>
+        <button class="chip" id="pasteBtn" title="Tempel dari clipboard">Tempel</button>
+        <button class="chip" id="clearBtn" title="Kosongkan (Esc)">Kosongkan</button>
+      </div>
+
+      <div class="toolbar" role="toolbar" aria-label="Sisipkan simbol">
+        <button class="tool" data-ins="^" title="Pangkat">x²</button>
+        <button class="tool" data-ins="_" title="Subskrip">xₙ</button>
+        <button class="tool" data-ins="/" title="Pecahan">a/b</button>
+        <button class="tool" data-ins="sqrt(" title="Akar">√</button>
+        <button class="tool" data-ins="int_0^1 " title="Integral">∫</button>
+        <button class="tool" data-ins="sum_(i=1)^n " title="Sigma">∑</button>
+        <button class="tool" data-ins="lim_(x->0) " title="Limit">lim</button>
+        <button class="tool" data-ins="pi" title="Pi">π</button>
+        <button class="tool" data-ins="theta" title="Theta">θ</button>
+        <button class="tool" data-ins="<= " title="≤">&le;</button>
+        <button class="tool" data-ins="->" title="Panah">→</button>
+        <button class="tool" data-ins="oo" title="Infinity">∞</button>
+      </div>
+
+      <textarea id="input" spellcheck="false" autocomplete="off" aria-label="Ekspresi matematika"
+        placeholder="Contoh: x^2 + 1/2 &nbsp; atau &nbsp; sqrt(2*pi) &nbsp; atau &nbsp; int_0^1 x dx"></textarea>
+
+      <div class="panel-ft">
+        <span id="status" class="status-ok"><span class="dot"></span> Siap</span>
+        <span class="fill"></span>
+        <span id="counter">0 karakter · 0 baris</span>
+      </div>
+    </div>
+
+    <!-- PREVIEW -->
+    <div class="panel">
+      <div class="panel-hd">
+        <h2>Hasil</h2>
+        <div class="tabs" role="tablist">
+          <button class="tab" role="tab" data-tab="render" aria-selected="true">Render</button>
+          <button class="tab" role="tab" data-tab="code" aria-selected="false">LaTeX</button>
+        </div>
+      </div>
+
+      <div class="pane" id="paneRender">
+        <div id="render" aria-live="polite"></div>
+      </div>
+
+      <div class="pane" id="paneCode" hidden>
+        <div class="code" id="codeOut"></div>
+        <div id="codeErr" class="error" hidden></div>
+      </div>
+
+      <div class="actions">
+        <button class="act" id="copyTex"><strong>Salin</strong><small>LaTeX</small></button>
+        <button class="act" id="copyInline"><strong>Salin</strong><small>$ &hellip; $</small></button>
+        <button class="act" id="copyMathml"><strong>MathML</strong><small>aksesibilitas</small></button>
+        <button class="act" id="dlPng"><strong>PNG</strong><small>transparan</small></button>
+        <button class="act" id="dlSvg"><strong>SVG</strong><small>vektor</small></button>
+        <button class="act" id="dlTex"><strong>Unduh</strong><small>.tex</small></button>
+        <button class="act" id="copyMd"><strong>Markdown</strong><small>$$ &hellip; $$</small></button>
+        <button class="act" id="shareLink"><strong>Bagi</strong><small>tautan</small></button>
+      </div>
+
+      <div class="panel-ft">
+        <span class="dot"></span>
+        <span id="engineInfo">KaTeX · mode display</span>
+        <span class="fill"></span>
+        <span id="perfInfo"></span>
+      </div>
+    </div>
+  </section>
+
+  <section class="second">
+    <!-- EXAMPLES -->
+    <div class="panel">
+      <div class="panel-hd"><h2>Contoh Cepat</h2><span class="fill"></span><span class="chip" style="cursor:default">klik untuk muat</span></div>
+      <div class="ex-grid" id="examples"></div>
+    </div>
+
+    <!-- HISTORY -->
+    <div class="panel">
+      <div class="panel-hd">
+        <h2>Riwayat</h2><span class="fill"></span>
+        <button class="chip" id="clearHist">Hapus semua</button>
+      </div>
+      <ul class="list" id="histList"></ul>
+      <div class="empty-sm" id="histEmpty">Konversi yang berhasil akan muncul di sini.</div>
+    </div>
+  </section>
+
+  <section class="panel" style="margin-top:22px">
+    <div class="panel-hd"><h2>Referensi Simbol</h2><span class="fill"></span><button class="chip" id="refToggle">Tampilkan</button></div>
+    <div class="ref" id="refBody" hidden>
+      <dl style="margin:0">
+        <dt>Fungsi</dt>
+        <dd><code>sqrt(x)</code><span>√x</span><code>sin(x)</code><span>sin x</span><code>log(x)</code><span>log x</span></dd>
+        <dt>Struktur</dt>
+        <dd><code>x^2</code><span>pangkat</span><code>x_1</code><span>subskrip</span><code>a/b</code><span>pecahan</span></dd>
+        <dt>Operator</dt>
+        <dd><code>int_0^1</code><span>integral</span><code>sum_(i=1)^n</code><span>sigma</span><code>lim_(x->0)</code><span>limit</span></dd>
+        <dt>Simbol</dt>
+        <dd><code>pi</code><span>π</span><code>theta</code><span>θ</span><code>oo</code><span>∞</span><code>&lt;=</code><span>≤</span><code>-&gt;</code><span>→</span></dd>
+      </dl>
+    </div>
+  </section>
+
+  <footer>
+    <span>Rumus → LaTeX · dibuat untuk produktivitas menulis ilmiah.</span>
+    <span>Semua proses berjalan lokal. Tidak ada data yang dikirim.</span>
+  </footer>
+</main>
+
+<dialog id="dlgHelp">
+  <div class="modal-hd"><h3>Perintah yang dikenal</h3><button class="chip" data-close>tutup</button></div>
+  <div class="modal-bd">
+    <p>Parser mengenali pola di bawah ini (case-insensitive pada nama fungsi).</p>
+    <div class="grid-cmds" id="cmdGrid"></div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<canvas id="pngCanvas" hidden></canvas>
+
+<script>
+'use strict';
+/* ============================================================
+   UTIL
+   ============================================================ */
+const $ = (s, r=document) => r.querySelector(s);
+const $$ = (s, r=document) => [...r.querySelectorAll(s)];
+const toast = (() => {
+  let t; const el = $('#toast');
+  return (msg) => { el.textContent = msg; el.classList.add('on'); clearTimeout(t); t = setTimeout(() => el.classList.remove('on'), 1600); };
+})();
+const copy = async (text, label='Disalin') => {
+  try { await navigator.clipboard.writeText(text); toast(label); return true; }
+  catch {
+    const ta = document.createElement('textarea'); ta.value = text;
+    document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); toast(label); } catch { toast('Gagal menyalin'); }
+    ta.remove(); return false;
+  }
+};
+const debounce = (fn, ms=180) => { let t; return (...a) => { clearTimeout(t); t = setTimeout(() => fn(...a), ms); }; };
+
+/* ============================================================
+   PARSER — ekspresi teks → LaTeX
+   ============================================================ */
+const FN_LIST = ['sqrt','sin','cos','tan','cot','sec','csc','arcsin','arccos','arctan',
+                 'log','ln','exp','max','min','gcd','deg','det','dim'];
+const FUNCS = new Set(FN_LIST);
+const GREEK = new Set(['alpha','beta','gamma','delta','epsilon','zeta','eta','theta','iota',
+                       'kappa','lambda','mu','nu','xi','pi','rho','sigma','tau','phi','chi','psi','omega',
+                       'Gamma','Delta','Theta','Lambda','Xi','Pi','Sigma','Phi','Psi','Omega']);
+const OPS = new Set(['int','sum','prod','lim','oint','iint']);
+const OP_NAMES = { int:'\\int', sum:'\\sum', prod:'\\prod', lim:'\\lim', oint:'\\oint', iint:'\\iint' };
+const REL = { '<=':'\\le', '>=':'\\ge', '!=':'\\ne', '==':'=', '~=':'\\approx', '=>':'\\Rightarrow',
+              '->':'\\to', '<-':'\\leftarrow', '<->':'\\leftrightarrow', '...':'\\dots' };
+const MISC = { '*':'\\cdot', 'xx':'\\times', '+':'+', 'pm':'\\pm', 'mp':'\\mp', 'oo':'\\infty' };
+
+const escapeLatex = (s) => s.replace(/[%$#&_{}]/g, m => '\\' + m);
+
+function tokenize(src){
+  const t = [];
+  let i = 0;
+  while(i < src.length){
+    const c = src[i];
+    if(/\s/.test(c)){ t.push({k:'sp'}); while(i<src.length && /\s/.test(src[i])) i++; continue; }
+    const three = src.slice(i, i+3);
+    if(['<->','...'].includes(three)){ t.push({k:'rel', v:three}); i+=3; continue; }
+    const two = src.slice(i, i+2);
+    if(['<=','>=','!=','==','~=','=>','->','<-','xx'].includes(two)){ t.push({k:'rel', v:two}); i+=2; continue; }
+    if(c === '('){
+      let j = i+1, d = 1;
+      while(j < src.length && d > 0){ if(src[j]==='(') d++; else if(src[j]===')') d--; if(d>0) j++; }
+      if(d === 0){ t.push({k:'group', v:src.slice(i+1, j)}); i = j+1; continue; }
+    }
+    if(c === '[') {
+      let j = i+1, d = 1;
+      while(j < src.length && d > 0){ if(src[j]==='[') d++; else if(src[j]===']') d--; if(d>0) j++; }
+      if(d === 0){ t.push({k:'group', v:src.slice(i+1, j), sq:true}); i = j+1; continue; }
+    }
+    if('/^_+-=,;:|!*'.includes(c)){ t.push({k:'sym', v:c}); i++; continue; }
+    if(/[a-zA-Z]/.test(c)){
+      let j = i+1; while(j < src.length && /[a-zA-Z]/.test(src[j])) j++;
+      t.push({k:'word', v:src.slice(i, j)}); i = j; continue;
+    }
+    if(/[0-9.]/.test(c)){
+      let j = i; while(j < src.length && /[0-9.]/.test(src[j])) j++;
+      t.push({k:'num', v:src.slice(i, j)}); i = j; continue;
+    }
+    t.push({k:'char', v:c}); i++;
+  }
+  return t;
+}
+
+function tokLatex(tok){
+  if(!tok) return '';
+  switch(tok.k){
+    case 'group': return '(' + parse(tok.v) + ')';
+    case 'word':  return varLatex(tok.v);
+    case 'num':   return tok.v;
+    case 'rel':   return REL[tok.v] || tok.v;
+    case 'sym':   return MISC[tok.v] || (tok.v === ':' ? ':' : tok.v);
+    default:      return escapeLatex(tok.v);
+  }
+}
+
+function varLatex(w){
+  if(GREEK.has(w)) return '\\' + w.toLowerCase();
+  if(w.length === 1) return w;
+  if(['if','and','or','for','where','otherwise','when'].includes(w)) return '\\text{' + w + '}';
+  return w.split('').join(' ');
+}
+
+function shouldSlashAsFrac(tokens, i){
+  // heuristik: '/' dianggap pecahan bila ada operan di kiri & kanan
+  const left = tokens[i-1], right = tokens[i+1];
+  return !!(left && right);
+}
+
+function operandBoundary(tokens, i){
+  // kembalikan [tex, idxBaru] untuk operan tunggal mulai i
+  let j = i;
+  while(tokens[j] && tokens[j].k === 'sp') j++;
+  const t = tokens[j];
+  if(!t) return ['', j];
+  if(t.k === 'group') return [parse(t.v), j+1];
+  if(t.k === 'word' && OPS.has(t.v)){
+    let k = j+1, tex = OP_NAMES[t.v];
+    let lo = null, hi = null;
+    if(tokens[k] && tokens[k].v === '_'){ k++; [lo, k] = operandBoundary(tokens, k); }
+    if(tokens[k] && tokens[k].v === '^'){ k++; [hi, k] = operandBoundary(tokens, k); }
+    if(lo !== null) tex += '_{' + lo + '}';
+    if(hi !== null) tex += '^{' + hi + '}';
+    const [body, nb] = operandBoundary(tokens, k);
+    return [tex + (body ? ' ' + body : ''), nb];
+  }
+  if(t.k === 'word' && FUNCS.has(t.v)){
+    let k = j+1, tex = '\\' + t.v;
+    if(tokens[k] && tokens[k].k === 'group'){ tex += '{' + parse(tokens[k].v) + '}'; k++; }
+    else if(tokens[k] && tokens[k].k === 'num'){ tex += '{' + tokens[k].v + '}'; k++; }
+    return [tex, k];
+  }
+  if(t.k === 'word' && GREEK.has(t.v)) return ['\\' + t.v.toLowerCase(), j+1];
+  if(t.k === 'word' && t.v === 'oo') return ['\\infty', j+1];
+  if(t.k === 'word' && (t.v === 'dx' || t.v === 'dt' || t.v === 'du')) return ['\\,d' + t.v[1], j+1];
+  if(t.k === 'word' && (t.v === 'times')) return ['\\times', j+1];
+  if(t.k === 'word' && (t.v === 'pm' || t.v === 'mp')) return [MISC[t.v], j+1];
+  if(t.k === 'sym' && t.v === '-') { const [b, nb] = operandBoundary(tokens, j+1); return ['-' + b, nb]; }
+  if(t.k === 'sym' && t.v === '+') { const [b, nb] = operandBoundary(tokens, j+1); return ['+' + b, nb]; }
+  return [tokLatex(t), j+1];
+}
+
+function parse(src){
+  const tokens = tokenize(src);
+  let out = [];
+  let i = 0;
+
+  const isSp = (k) => tokens[k] && tokens[k].k === 'sp';
+  const prevReal = (k) => { let j = k-1; while(j >= 0 && isSp(j)) j--; return tokens[j]; };
+
+  while(i < tokens.length){
+    const tok = tokens[i];
+
+    if(tok.k === 'sp'){ out.push(' '); i++; continue; }
+
+    if(tok.v === '_' || tok.v === '^'){
+      // kumpulkan _ dan ^ bersamaan (mis. int_0^1, x_1^2)
+      let base = out.length ? out.pop() : '';
+      let attached = '';
+      while(i < tokens.length && (tokens[i].v === '_' || tokens[i].v === '^')){
+        const mark = tokens[i].v;
+        const [a, ni] = operandBoundary(tokens, i+1);
+        attached += mark + '{' + a + '}';
+        i = ni;
+      }
+      out.push(base + attached);
+      continue;
+    }
+
+    if(tok.v === '/'){
+      const num = out.pop() || '';
+      const [den, ni] = operandBoundary(tokens, i+1);
+      out.push('\\frac{' + num.trim() + '}{' + den.trim() + '}');
+      i = ni; continue;
+    }
+
+    if(tok.k === 'word' && OPS.has(tok.v)){
+      let j = i+1, tex = OP_NAMES[tok.v];
+      let lo = null, hi = null;
+      if(tokens[j] && tokens[j].v === '_'){ j++; [lo, j] = operandBoundary(tokens, j); }
+      if(tokens[j] && tokens[j].v === '^'){ j++; [hi, j] = operandBoundary(tokens, j); }
+      if(lo !== null) tex += '_{' + lo + '}';
+      if(hi !== null) tex += '^{' + hi + '}';
+      // badan operator: satu operand berikutnya
+      if(tokens[j] && tokens[j].k !== 'sp'){
+        const [body, nb] = operandBoundary(tokens, j);
+        tex += ' ' + body;
+        j = nb;
+      }
+      out.push(tex);
+      i = j; continue;
+    }
+
+    if(tok.k === 'word' && FUNCS.has(tok.v)){
+      let j = i+1, tex = '\\' + tok.v;
+      if(tokens[j] && tokens[j].k === 'group'){
+        const inner = parse(tokens[j].v);
+        if(tok.v === 'sqrt') tex += '{' + inner + '}';
+        else tex += '\\left(' + inner + '\\right)';
+        j++;
+      }
+      else if(tok.v === 'sqrt' && tokens[j] && tokens[j].k === 'num'){ tex += '{' + tokens[j].v + '}'; j++; }
+      out.push(tex);
+      i = j; continue;
+    }
+
+    if(tok.k === 'word' && GREEK.has(tok.v)){ out.push('\\' + tok.v.toLowerCase()); i++; continue; }
+    if(tok.k === 'word' && tok.v === 'oo'){ out.push('\\infty'); i++; continue; }
+    if(tok.k === 'word' && (tok.v === 'dx' || tok.v === 'dt' || tok.v === 'du')){ out.push(' \\,d' + tok.v[1] + ' '); i++; continue; }
+    if(tok.k === 'word' && tok.v === 'deg'){ out.push('^{\\circ}'); i++; continue; }
+    if(tok.k === 'word' && /^(pm|mp)$/.test(tok.v)){ out.push(MISC[tok.v]); i++; continue; }
+    if(tok.k === 'word' && tok.v === 'frac'){
+      // frac(a,b) manual
+      const [a, nj] = operandBoundary(tokens, i+1);
+      const [b, nk] = operandBoundary(tokens, nj);
+      out.push('\\frac{' + a + '}{' + b + '}');
+      i = nk; continue;
+    }
+
+    if(tok.k === 'rel'){ out.push((out.length ? ' ' : '') + REL[tok.v] + ' '); i++; continue; }
+    if(tok.k === 'sym' && (tok.v === '+' || tok.v === '-')){ out.push(' ' + tok.v + ' '); i++; continue; }
+    if(tok.k === 'sym' && tok.v === '='){ out.push(' = '); i++; continue; }
+    if(tok.k === 'sym' && tok.v === '*'){ out.push(' \\cdot '); i++; continue; }
+    if(tok.k === 'word' && tok.v === 'times'){ out.push(' \\times '); i++; continue; }
+    if(tok.k === 'sym' && tok.v === ','){ out.push(', '); i++; continue; }
+    if(tok.k === 'sym' && tok.v === '|'){ out.push(' \\mid '); i++; continue; }
+
+    out.push(tokLatex(tok));
+    i++;
+  }
+
+  // rapikan spasi ganda dan spasi sebelum tanda baca
+  return out.join('')
+    .replace(/[ \t]+/g, ' ')
+    .replace(/\s+([,;:)])/g, '$1')
+    .replace(/\(\s+/g, '(')
+    .trim();
+}
+
+function convert(src){ return parse(src); }
+
+/* ============================================================
+   EXAMPLES
+   ============================================================ */
+const EXAMPLES = [
+  ['x^2 + 1/2', 'kuadrat & pecahan'],
+  ['sqrt(2*pi)', 'akar & pi'],
+  ['(a+b)/c', 'pecahan bersudut'],
+  ['int_0^1 x dx', 'integral tentu'],
+  ['sum_(i=1)^n i', 'deret sigma'],
+  ['lim_(x->0) sin(x)/x', 'limit trigonometri'],
+  ['x_1 + x^(n+1)', 'indeks & pangkat'],
+  ['1/sqrt(2*pi) * exp(-x^2/2)', 'distribusi normal'],
+  ['a/b + c/d', 'jumlah pecahan'],
+  ['sqrt x + sin x', 'fungsi tanpa kurung'],
+  ['theta = pi/4', 'sudut'],
+  ['f(x) = x^2 + 2*x + 1', 'polinomial']
+];
+
+/* ============================================================
+   APP STATE
+   ============================================================ */
+const STORE_KEY  = 'rumus-latex-history-v2';
+const PREFS_KEY  = 'rumus-latex-prefs-v2';
+const input      = $('#input');
+const renderEl   = $('#render');
+const codeOut    = $('#codeOut');
+const codeErr    = $('#codeErr');
+const statusEl   = $('#status');
+const counter    = $('#counter');
+const perfInfo   = $('#perfInfo');
+
+let prefs = { display: true, tab: 'render' };
+try { prefs = Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS_KEY) || '{}')); } catch {}
+const savePrefs = () => { try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch {} };
+
+let history = [];
+try { history = JSON.parse(localStorage.getItem(STORE_KEY) || '[]'); } catch {}
+const saveHistory = () => { try { localStorage.setItem(STORE_KEY, JSON.stringify(history.slice(0, 40))); } catch {} };
+
+/* ============================================================
+   HIGHLIGHT LATEX
+   ============================================================ */
+function highlight(tex){
+  return escapeHtml(tex)
+    .replace(/(\\[a-zA-Z]+)/g, '<span class="tok-cmd">$1</span>')
+    .replace(/([{}])/g, '<span class="tok-brace">$1</span>')
+    .replace(/\b(\d+(\.\d+)?)\b/g, '<span class="tok-num">$1</span>');
+}
+function escapeHtml(s){ return s.replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])); }
+
+/* ============================================================
+   RENDER PIPELINE
+   ============================================================ */
+let currentTex = '';
+let lastGoodTex = '';
+
+function setStatus(kind, text){
+  const map = { ok:['status-ok','Siap'], warn:['status-warn','Perlu koreksi'], err:['status-bad','Error'] };
+  statusEl.className = map[kind][0];
+  statusEl.innerHTML = '<span class="dot"></span> ' + text;
+}
+
+function updateCounter(){
+  const v = input.value;
+  counter.textContent = `${v.length} karakter · ${v ? v.split('\n').length : 0} baris`;
+}
+
+function katexOpts(display){
+  return {
+    displayMode: display,
+    throwOnError: false,
+    errorColor: '#b42318',
+    strict: 'ignore',
+    trust: false,
+    output: 'htmlAndMathml',
+    macros: { '\\R': '\\mathbb{R}', '\\N': '\\mathbb{N}', '\\Z': '\\mathbb{Z}' }
+  };
+}
+
+function run(){
+  const t0 = performance.now();
+  const src = input.value;
+  updateCounter();
+
+  if(!window.katex){
+    renderEl.innerHTML = '<div class="empty">KaTeX belum termuat. Periksa koneksi internet.</div>';
+    setStatus('warn', 'KaTeX belum siap');
+    return;
+  }
+
+  if(!src.trim()){
+    currentTex = '';
+    renderEl.innerHTML = '<div class="empty">Mulai mengetik untuk melihat hasil.</div>';
+    codeOut.textContent = '';
+    codeErr.hidden = true;
+    setStatus('ok', 'Siap');
+    perfInfo.textContent = '';
+    return;
+  }
+
+  let tex;
+  try { tex = convert(src); }
+  catch(e){
+    setStatus('err', 'Parser gagal');
+    codeErr.hidden = false; codeErr.textContent = String(e);
+    return;
+  }
+  currentTex = tex;
+  codeOut.innerHTML = highlight(tex);
+  codeErr.hidden = true;
+
+  try {
+    katex.render(tex, renderEl, katexOpts(prefs.display));
+    lastGoodTex = tex;
+    setStatus('ok', 'Berhasil dikonversi');
+  } catch(e){
+    renderEl.innerHTML = '<div class="empty">LaTeX tidak dapat dirender.</div>';
+    codeErr.hidden = false;
+    codeErr.textContent = (e && e.message) || String(e);
+    setStatus('err', 'LaTeX tidak valid');
+  }
+
+  const dt = performance.now() - t0;
+  perfInfo.textContent = dt < 1 ? '< 1 ms' : dt.toFixed(1) + ' ms';
+
+  scheduleHistory(src, tex);
+}
+
+let histTimer;
+function scheduleHistory(src, tex){
+  clearTimeout(histTimer);
+  histTimer = setTimeout(() => {
+    if(!src.trim() || !tex) return;
+    if(history[0] && history[0].src === src) return;
+    history.unshift({ src, tex, at: Date.now() });
+    history = history.filter((h, idx, arr) => arr.findIndex(x => x.src === h.src) === idx).slice(0, 40);
+    saveHistory(); paintHistory();
+  }, 1400);
+}
+
+/* ============================================================
+   HISTORY UI
+   ============================================================ */
+function paintHistory(){
+  const list = $('#histList');
+  list.innerHTML = '';
+  $('#histEmpty').hidden = history.length > 0;
+  $('#histCount').textContent = history.length ? `Riwayat · ${history.length}` : 'Riwayat';
+  history.forEach((h, idx) => {
+    const li = document.createElement('li');
+    li.innerHTML = `<span class="src"></span><span class="tex"></span><button class="rm" title="Hapus" aria-label="Hapus">&times;</button>`;
+    li.querySelector('.src').textContent = h.src;
+    li.querySelector('.tex').textContent = h.tex;
+    li.addEventListener('click', (e) => {
+      if(e.target.classList.contains('rm')) return;
+      input.value = h.src; run(); input.focus();
+      toast('Dimuat dari riwayat');
+    });
+    li.querySelector('.rm').addEventListener('click', (e) => {
+      e.stopPropagation();
+      history.splice(idx, 1); saveHistory(); paintHistory();
+    });
+    list.appendChild(li);
+  });
+}
+
+/* ============================================================
+   EXPORT
+   ============================================================ */
+function ensureTex(){
+  if(!currentTex){ toast('Belum ada rumus'); return null; }
+  return currentTex;
+}
+
+function downloadBlob(content, name, type){
+  const blob = content instanceof Blob ? content : new Blob([content], { type });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = name; a.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+async function toPng(scale = 3){
+  if(!lastGoodTex) return toast('Belum ada rumus');
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-99999px;top:0;padding:32px 40px;background:#fff;color:#000;font-size:20px;';
+  document.body.appendChild(holder);
+  try {
+    katex.render(lastGoodTex, holder, { displayMode: true, throwOnError: false, strict: 'ignore' });
+    const rect = holder.getBoundingClientRect();
+    const w = Math.ceil(rect.width) || 640;
+    const h = Math.ceil(rect.height) || 220;
+
+    const style = [...document.styleSheets].flatMap(sheet => {
+      try { return [...sheet.cssRules].map(r => r.cssText); } catch { return []; }
+    }).join('\n');
+
+    const inner = holder.innerHTML;
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w * scale}" height="${h * scale}" viewBox="0 0 ${w} ${h}">` +
+      `<foreignObject width="${w}" height="${h}">` +
+      `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;color:#000;background:#fff;width:${w}px;height:${h}px;">` +
+      `<style>${style}</style>` +
+      `<div style="padding:32px 40px;box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">${inner}</div>` +
+      `</div></foreignObject></svg>`;
+
+    const img = new Image();
+    const blobUrl = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml;charset=utf-8' }));
+    await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = blobUrl; });
+
+    const canvas = document.createElement('canvas');
+    canvas.width = w * scale;
+    canvas.height = h * scale;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+    URL.revokeObjectURL(blobUrl);
+
+    canvas.toBlob(b => {
+      if(b) { downloadBlob(b, 'rumus.png', 'image/png'); toast('PNG diunduh'); }
+      else toast('PNG gagal');
+    }, 'image/png');
+  } catch(e){
+    toast('PNG gagal: ' + (e.message || e));
+  } finally {
+    holder.remove();
+  }
+}
+
+function toSvgDownload(){
+  if(!lastGoodTex) return toast('Belum ada rumus');
+  const holder = document.createElement('div');
+  holder.style.cssText = 'position:fixed;left:-99999px;top:0;padding:32px 40px;background:#fff;color:#000;font-size:20px;';
+  document.body.appendChild(holder);
+  try {
+    katex.render(lastGoodTex, holder, { displayMode: true, throwOnError: false, strict: 'ignore' });
+    const rect = holder.getBoundingClientRect();
+    const w = Math.ceil(rect.width) || 640;
+    const h = Math.ceil(rect.height) || 220;
+
+    const style = [...document.styleSheets].flatMap(sheet => {
+      try { return [...sheet.cssRules].map(r => r.cssText); } catch { return []; }
+    }).join('\n');
+
+    const svg =
+      `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">` +
+      `<foreignObject width="${w}" height="${h}">` +
+      `<div xmlns="http://www.w3.org/1999/xhtml" style="font-size:20px;color:#000;background:#fff;width:${w}px;height:${h}px;">` +
+      `<style>${style}</style>` +
+      `<div style="padding:32px 40px;box-sizing:border-box;width:100%;height:100%;display:flex;align-items:center;justify-content:center;">${holder.innerHTML}</div>` +
+      `</div></foreignObject></svg>`;
+    downloadBlob(svg, 'rumus.svg', 'image/svg+xml');
+    toast('SVG diunduh');
+  } catch(e){
+    toast('SVG gagal: ' + (e.message || e));
+  } finally {
+    holder.remove();
+  }
+}
+
+function toMathML(){
+  if(!lastGoodTex) return null;
+  const html = katex.renderToString(lastGoodTex, Object.assign(katexOpts(true), { output: 'mathml' }));
+  const div = document.createElement('div'); div.innerHTML = html;
+  const math = div.querySelector('math');
+  return math ? math.outerHTML : html;
+}
+
+/* ============================================================
+   SHARE LINK
+   ============================================================ */
+function encodeState(src){
+  try { return btoa(unescape(encodeURIComponent(src))); } catch { return ''; }
+}
+function decodeState(b64){
+  try { return decodeURIComponent(escape(atob(b64))); } catch { return ''; }
+}
+function shareLink(){
+  const s = input.value;
+  if(!s.trim()) return toast('Tidak ada isi');
+  location.hash = 'f=' + encodeState(s);
+  copy(location.href, 'Tautan disalin');
+}
+function loadFromHash(){
+  const m = location.hash.match(/f=([^&]+)/);
+  if(!m) return false;
+  const s = decodeState(m[1]);
+  if(!s) return false;
+  input.value = s;
+  return true;
+}
+
+/* ============================================================
+   WIRING
+   ============================================================ */
+input.addEventListener('input', () => run());
+input.addEventListener('keydown', (e) => {
+  if((e.metaKey || e.ctrlKey) && e.key === 'Enter'){ e.preventDefault(); copy(currentTex, 'LaTeX disalin'); }
+  if((e.metaKey || e.ctrlKey) && e.shiftKey && e.key.toLowerCase() === 'c'){ e.preventDefault(); copy('$' + currentTex + '$', 'Inline disalin'); }
+  if(e.key === 'Escape' && document.activeElement === input){ input.value = ''; run(); }
+  if(e.key === 'Tab'){
+    e.preventDefault();
+    const s = input.selectionStart, en = input.selectionEnd;
+    input.setRangeText('  ', s, en, 'end');
+    run();
+  }
+});
+
+// toolbar insert
+$$('.tool').forEach(btn => btn.addEventListener('click', () => {
+  const text = btn.dataset.ins;
+  const s = input.selectionStart;
+  input.setRangeText(text, s, s, 'end');
+  input.focus(); run();
+}));
+
+// tabs
+$$('.tab').forEach(tb => tb.addEventListener('click', () => {
+  prefs.tab = tb.dataset.tab; savePrefs();
+  $$('.tab').forEach(x => x.setAttribute('aria-selected', String(x.dataset.tab === prefs.tab)));
+  $('#paneRender').hidden = prefs.tab !== 'render';
+  $('#paneCode').hidden   = prefs.tab !== 'code';
+}));
+$$('.tab').forEach(x => x.setAttribute('aria-selected', String(x.dataset.tab === prefs.tab)));
+$('#paneRender').hidden = prefs.tab !== 'render';
+$('#paneCode').hidden   = prefs.tab !== 'code';
+
+// buttons
+$('#clearBtn').addEventListener('click', () => { input.value = ''; run(); input.focus(); });
+$('#pasteBtn').addEventListener('click', async () => {
+  try { const t = await navigator.clipboard.readText(); input.value = t; run(); toast('Ditempel'); }
+  catch { toast('Izinkan akses clipboard'); }
+});
+$('#copyTop').addEventListener('click', () => { const t = ensureTex(); if(t) copy(t, 'LaTeX disalin'); });
+$('#copyTex').addEventListener('click', () => { const t = ensureTex(); if(t) copy(t, 'LaTeX disalin'); });
+$('#copyInline').addEventListener('click', () => { const t = ensureTex(); if(t) copy('$' + t + '$', 'Inline disalin'); });
+$('#copyMd').addEventListener('click', () => { const t = ensureTex(); if(t) copy('$$' + t + '$$', 'Markdown disalin'); });
+$('#copyMathml').addEventListener('click', () => {
+  const m = toMathML();
+  if(m) copy(m, 'MathML disalin'); else toast('MathML tidak tersedia');
+});
+$('#dlPng').addEventListener('click', () => toPng(3));
+$('#dlSvg').addEventListener('click', toSvgDownload);
+$('#dlTex').addEventListener('click', () => {
+  const t = ensureTex(); if(!t) return;
+  const doc = `\\documentclass{article}\n\\usepackage{amsmath}\n\\begin{document}\n\\[\n${t}\n\\]\n\\end{document}\n`;
+  downloadBlob(doc, 'rumus.tex', 'text/plain'); toast('.tex diunduh');
+});
+$('#shareLink').addEventListener('click', shareLink);
+
+// examples
+(function paintExamples(){
+  const grid = $('#examples');
+  grid.innerHTML = '';
+  EXAMPLES.forEach(([src, label]) => {
+    const b = document.createElement('button');
+    b.className = 'example';
+    b.innerHTML = '<b></b><span></span>';
+    b.querySelector('b').textContent = src;
+    b.querySelector('span').textContent = label;
+    b.addEventListener('click', () => { input.value = src; run(); input.focus(); });
+    grid.appendChild(b);
+  });
+})();
+
+// history
+$('#clearHist').addEventListener('click', () => { history = []; saveHistory(); paintHistory(); toast('Riwayat dihapus'); });
+
+// reference
+$('#refToggle').addEventListener('click', () => {
+  const body = $('#refBody');
+  body.hidden = !body.hidden;
+  $('#refToggle').textContent = body.hidden ? 'Tampilkan' : 'Sembunyikan';
+});
+
+// help dialog
+const dlg = $('#dlgHelp');
+$('#openHelp').addEventListener('click', () => {
+  const grid = $('#cmdGrid');
+  if(!grid.dataset.filled){
+    const rows = [];
+    FN_LIST.forEach(f => rows.push([f + '(x)', 'fungsi']));
+    ['int_0^1','sum_(i=1)^n','prod_(i=1)^n','lim_(x->0)'].forEach(o => rows.push([o, 'operator']));
+    ['x^2','x_1','a/b','(a+b)/c'].forEach(s => rows.push([s, 'struktur']));
+    Object.keys(REL).forEach(r => rows.push([r, 'relasi']));
+    ['pi','theta','alpha','oo','times','pm'].forEach(g => rows.push([g, 'simbol']));
+    grid.innerHTML = rows.map(([a,b]) => `<div><code>${escapeHtml(a)}</code><br><span>${b}</span></div>`).join('');
+    grid.dataset.filled = '1';
+  }
+  dlg.showModal();
+});
+$$('[data-close]').forEach(b => b.addEventListener('click', () => dlg.close()));
+dlg.addEventListener('click', (e) => { if(e.target === dlg) dlg.close(); });
+
+// keyboard nav
+document.addEventListener('keydown', (e) => {
+  if(e.key === '?' && document.activeElement !== input){ e.preventDefault(); $('#openHelp').click(); }
+  if((e.metaKey || e.ctrlKey) && e.key === '/'){ e.preventDefault(); $('#openHelp').click(); }
+});
+
+/* ============================================================
+   BOOT
+   ============================================================ */
+paintHistory();
+
+if(!loadFromHash()){
+  input.value = 'x^2 + sqrt(x)/2';
+}
+
+window.addEventListener('load', () => { run(); });
+run();
+
+// re-run when KaTeX arrives later (defer script)
+if(!window.katex){
+  const iv = setInterval(() => { if(window.katex){ clearInterval(iv); run(); } }, 120);
+  setTimeout(() => clearInterval(iv), 8000);
+}
+</script>
+</body>
+</html>
